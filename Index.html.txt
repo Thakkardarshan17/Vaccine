@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magical Promise ❤️ for Labdhi</title>
+    <!-- Tailwind CSS for layout and styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for romantic text -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* Animated Gradient Background */
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #0b0f19, #1a1025, #2d142c, #111424);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            font-family: 'Playfair Display', serif;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Twinkling Stars */
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2) box-shadow: 0 0 5px white; }
+        }
+
+        /* Shooting Stars */
+        .shooting-star {
+            position: absolute;
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,1));
+            transform: rotate(-45deg);
+            animation: shoot 2s linear forwards;
+            opacity: 0;
+        }
+        @keyframes shoot {
+            0% { transform: translateX(0) translateY(0) rotate(-45deg); opacity: 1; }
+            100% { transform: translateX(-100vw) translateY(100vh) rotate(-45deg); opacity: 0; }
+        }
+
+        /* Glowing Orbs / Fireflies */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(8px);
+            pointer-events: none;
+            animation: floatOrb 10s ease-in-out infinite;
+        }
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
+            50% { transform: translateY(-50px) translateX(30px); opacity: 0.8; }
+        }
+
+        /* Heart Animation */
+        .heart {
+            position: absolute;
+            bottom: -10vh;
+            pointer-events: none;
+            z-index: 10;
+            filter: drop-shadow(0 0 8px rgba(251, 113, 133, 0.6));
+            animation: floatUp linear forwards;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.9; }
+            100% { transform: translateY(-120vh) scale(1.8) rotate(360deg); opacity: 0; }
+        }
+
+        /* Cinematic Text Reveal */
+        .msg-line {
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+            filter: blur(10px);
+            transition: opacity 2.5s ease-out, transform 2.5s ease-out, filter 2.5s ease-out;
+        }
+        .msg-line.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+
+        /* Romantic Title Font */
+        .romantic-font {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Floating Container Animation */
+        .floating-container {
+            animation: floatContainer 6s ease-in-out infinite;
+        }
+        @keyframes floatContainer {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Highlight animation for the name */
+        .name-highlight {
+            background: linear-gradient(to right, #fb7185, #f43f5e, #fb7185, #f43f5e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 300% auto;
+            animation: shine 3s linear infinite;
+        }
+        @keyframes shine {
+            to { background-position: 300% center; }
+        }
+
+        /* Button Glow & Ripple Effect */
+        .glow-btn {
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(225, 29, 72, 0.5);
+            transition: all 0.3s ease;
+        }
+        .glow-btn:hover {
+            box-shadow: 0 0 35px rgba(225, 29, 72, 0.8);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white flex items-center justify-center relative selection:bg-rose-500 selection:text-white">
+
+    <!-- Audio Element (Hidden) -->
+    <audio id="bgMusic" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf7ee.mp3?filename=romantic-piano-112135.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Layers for Animations -->
+    <div id="stars-container" class="absolute inset-0 w-full h-full pointer-events-none z-0"></div>
+    <div id="orbs-container" class="absolute inset-0 w-full h-full pointer-events-none z-0"></div>
+    <div id="shooting-stars-container" class="absolute inset-0 w-full h-full pointer-events-none z-0"></div>
+    <div id="hearts-container" class="absolute inset-0 w-full h-full pointer-events-none z-10"></div>
+
+    <!-- Music Control Button -->
+    <button id="music-control" class="hidden absolute top-6 right-6 z-30 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 p-3 rounded-full shadow-lg text-xl transition-all duration-300">
+        🎵
+    </button>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="z-20 text-center px-4 flex flex-col items-center justify-center h-screen w-full absolute inset-0 bg-black/20 backdrop-blur-sm transition-opacity duration-1000">
+        <h1 class="romantic-font text-5xl md:text-7xl text-rose-300 mb-10 drop-shadow-lg">A Magical Promise...</h1>
+        <button id="start-btn" class="glow-btn px-10 py-5 bg-rose-600 rounded-full font-semibold text-xl tracking-wide animate-pulse">
+            Ise Kholne Ke Liye Click Karein 💌
+        </button>
+    </div>
+
+    <!-- Main Message Screen -->
+    <div id="message-screen" class="hidden z-20 text-center px-6 md:px-12 max-w-4xl mx-auto w-full">
+        
+        <div class="floating-container w-full">
+            <p class="msg-line romantic-font text-5xl md:text-7xl text-rose-300 mb-8 drop-shadow-md">
+                "You are my peace."
+            </p>
+            
+            <p class="msg-line text-2xl md:text-4xl text-gray-200 mb-8 leading-relaxed font-light">
+                I really enjoy talking to you because <br class="hidden md:block"> it makes me feel so incredibly good.
+            </p>
+            
+            <p class="msg-line text-2xl md:text-4xl text-gray-200 mb-12 font-light">
+                You are truly my <span class="italic text-rose-400 font-medium">Special One,</span>
+            </p>
+            
+            <div class="msg-line mt-12 bg-white/5 border border-rose-500/30 p-10 rounded-3xl backdrop-blur-md shadow-[0_0_40px_rgba(225,29,72,0.15)] relative">
+                <p class="romantic-font text-4xl md:text-6xl text-rose-500 mb-4 drop-shadow-lg">
+                    I Promise...
+                </p>
+                <p class="text-xl md:text-3xl text-gray-100 italic mb-8">
+                    To be by your side for the rest of my life. ❤️
+                </p>
+                
+                <!-- Labdhi's name -->
+                <div class="pt-8 border-t border-rose-500/30">
+                    <p class="romantic-font text-6xl md:text-8xl name-highlight drop-shadow-lg font-bold">
+                        Labdhi
+                    </p>
+                    <p class="text-lg md:text-2xl text-gray-300 mt-3 italic tracking-wider">
+                        ( my cute little vaccine 🫠 )
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        // DOM Elements
+        const startBtn = document.getElementById('start-btn');
+        const startScreen = document.getElementById('start-screen');
+        const messageScreen = document.getElementById('message-screen');
+        const lines = document.querySelectorAll('.msg-line');
+        const heartsContainer = document.getElementById('hearts-container');
+        const starsContainer = document.getElementById('stars-container');
+        const orbsContainer = document.getElementById('orbs-container');
+        const shootingStarsContainer = document.getElementById('shooting-stars-container');
+        
+        // Music Elements
+        const bgMusic = document.getElementById('bgMusic');
+        const musicControlBtn = document.getElementById('music-control');
+        let isMusicPlaying = false;
+
+        // Initialize Background Elements
+        function initBackground() {
+            // Generate Stars
+            for(let i=0; i<150; i++) {
+                let star = document.createElement('div');
+                star.classList.add('star');
+                star.style.width = Math.random() * 3 + 'px';
+                star.style.height = star.style.width;
+                star.style.left = Math.random() * 100 + 'vw';
+                star.style.top = Math.random() * 100 + 'vh';
+                star.style.animationDuration = (Math.random() * 3 + 1) + 's';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+
+            // Generate Glowing Orbs
+            const colors = ['#fb7185', '#f472b6', '#c084fc', '#fde047'];
+            for(let i=0; i<15; i++) {
+                let orb = document.createElement('div');
+                orb.classList.add('orb');
+                orb.style.width = Math.random() * 100 + 50 + 'px';
+                orb.style.height = orb.style.width;
+                orb.style.left = Math.random() * 100 + 'vw';
+                orb.style.top = Math.random() * 100 + 'vh';
+                orb.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                orb.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                orb.style.animationDelay = Math.random() * 5 + 's';
+                orbsContainer.appendChild(orb);
+            }
+        }
+
+        // Shooting Star Animation
+        function createShootingStar() {
+            let star = document.createElement('div');
+            star.classList.add('shooting-star');
+            star.style.top = Math.random() * 50 + 'vh'; // Start from top half
+            star.style.right = (Math.random() * 50 - 50) + 'vw'; // Start from right side
+            shootingStarsContainer.appendChild(star);
+
+            setTimeout(() => { star.remove(); }, 2000);
+        }
+
+        // Floating Hearts Animation (Variety added: ❤️, 💖, ✨)
+        function createHeart() {
+            const emojis = ['❤️', '💖', '✨', '🌸'];
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 5 + 7) + 's'; 
+            heart.style.fontSize = (Math.random() * 1.5 + 1) + 'rem'; 
+            
+            heartsContainer.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 12000);
+        }
+
+        // Button Click Event
+        startBtn.addEventListener('click', () => {
+            // Play Music
+            bgMusic.volume = 0.6;
+            bgMusic.play().then(() => {
+                isMusicPlaying = true;
+                musicControlBtn.classList.remove('hidden');
+            }).catch(e => {
+                musicControlBtn.classList.remove('hidden');
+                musicControlBtn.innerHTML = '🔇';
+            });
+
+            // Transition
+            startScreen.style.opacity = '0';
+            
+            setTimeout(() => {
+                startScreen.classList.add('hidden');
+                messageScreen.classList.remove('hidden');
+                messageScreen.classList.add('flex', 'flex-col', 'items-center', 'justify-center', 'min-h-screen');
+                
+                // Start dynamic animations
+                setInterval(createHeart, 300); // Hearts
+                setInterval(createShootingStar, 4000); // Shooting stars every 4s
+
+                // Reveal lines with blur-fade-in effect
+                lines.forEach((line, index) => {
+                    setTimeout(() => {
+                        line.classList.add('show');
+                    }, 800 + (index * 2500)); 
+                });
+            }, 1000);
+        });
+
+        // Music Control
+        musicControlBtn.addEventListener('click', () => {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                musicControlBtn.innerHTML = '🔇';
+                isMusicPlaying = false;
+            } else {
+                bgMusic.play();
+                musicControlBtn.innerHTML = '🎵';
+                isMusicPlaying = true;
+            }
+        });
+
+        // Setup background on load
+        initBackground();
+    </script>
+</body>
+</html>
+
+
